@@ -1,4 +1,4 @@
-# <index.html>
+<!doctype html>
 <html lang="nl">
 <head>
 <meta charset="utf-8">
