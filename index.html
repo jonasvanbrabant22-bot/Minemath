@@ -133,10 +133,17 @@ button.atel{background-color:#1f6f6b}
 .colors .sw{width:100%;height:40px;min-height:0}
 .stage.small svg{height:22vh}
 div.item button{width:100%;min-height:40px;padding:4px 6px 8px}
+textarea{width:100%;font:600 .8rem monospace;padding:8px;border:3px solid var(--line);background:#10141a;color:var(--ink);-webkit-user-select:text;user-select:text;word-break:break-all}
+.sw.lock{font-size:1rem;padding:0;opacity:.6}
+.dot{display:inline-block;width:18px;height:18px;border:3px solid var(--line);vertical-align:-3px}
+.ask{outline:3px solid var(--gold)}
+div.item>svg{width:100%;height:120px}
+.bar.panel{flex-direction:row}
 </style>
 </head>
 <body>
 <div id="app"></div>
+<script src="config.js"></script>
 <script>
 (()=>{
 'use strict';
@@ -220,7 +227,7 @@ const byId=Object.fromEntries(ITEMS.map(i=>[i.id,i]));
 /* ---------- opslag ---------- */
 const all=[1,2,3,4,5,6,7,8,9,10];
 const fresh=()=>({made:false,look:{name:'',skin:'#e8b48a',hair:'#c4742c',style:2,theme:1,eyes:'#2f6fc9',shirt:'#2f9d5a'},points:0,blocks:10,chests:0,opened:0,build:{},bosses:{},best:0,owned:[],worn:{},
-  set:{mul:[2,5,10],div:[2,5,10],len:10,sound:true},stats:{},days:{}});
+  designs:[],colors:[],big:0,figs:[],friends:{},cloud:{},set:{mul:[2,5,10],div:[2,5,10],len:10,sound:true},stats:{},days:{}});
 let S=fresh();
 try{const d=JSON.parse(localStorage.getItem(KEY));if(d){S=Object.assign(fresh(),d);S.look=Object.assign(fresh().look,d.look);S.set=Object.assign(fresh().set,d.set);}}catch(e){}
 let canSave=true;
@@ -232,12 +239,16 @@ const rnd=(x,y,k=0)=>{const v=Math.sin(x*127.1+y*311.7+k*74.7)*43758.5453;return
 function noise(x,y,w,h){let s='';for(let i=0;i<w;i++)for(let j=0;j<h;j++){const v=rnd(x+i,y+j);if(v<.2)s+=r(x+i,y+j,1,1,'rgba(0,0,0,.15)');else if(v>.84)s+=r(x+i,y+j,1,1,'rgba(255,255,255,.16)');}return s;}
 const PAL=['#ffffff','#c6c6c6','#7d7d7d','#3b3b3b','#111111','#8a1f1f','#d93a2e','#ff8a3d','#ffd34d','#fff3a0','#2f6b2a','#5fbf4a','#b7f07a','#1f7f7a','#5fe0d8','#a8e6ff','#2f6fc9','#1f2b6b','#5b3a9e','#c36bff','#ff7ac0','#f0c29a','#a0673c','#5c3a22','#4b3f47','#241d22'];
 const DT={hoed:{name:'Helm of hoed',slot:'head',ox:10,oy:0,w:12,h:10},trui:{name:'Trui of harnas',slot:'top',ox:7,oy:14,w:18,h:12},broek:{name:'Broek',slot:'bottom',ox:11,oy:26,w:10,h:12},wapen:{name:'Wapen',slot:'hand',ox:20,oy:6,w:12,h:20},dier:{name:'Huisdier',slot:'pet',ox:26,oy:26,w:12,h:12}};
+const REG={hoed:[[0,0,12,10],[-4,-7,20,18],[-8,-14,28,28]],trui:[[0,0,18,12],[-4,-4,26,20],[-8,-8,34,30]],broek:[[0,0,10,12],[-4,-4,18,18],[-8,-8,26,22]],wapen:[[0,0,12,20],[-10,-8,28,34],[-24,-18,44,52]],dier:[[0,0,12,12],[-3,-6,18,18],[-8,-14,28,28]]};
+const FREE=[0,2,4,6,8,11,16,22],COLPRICE=15,BOARD=[['Klein',0],['Groot',60],['Reuze',150]];
+function bbox(d){const t=DT[d.type],p=Object.keys(d.px).map(k=>k.split(',').map(Number));if(!p.length)return [t.ox,t.oy,t.w,t.h];
+  const xs=p.map(v=>v[0]),ys=p.map(v=>v[1]);return [t.ox+Math.min(...xs),t.oy+Math.min(...ys),Math.max(...xs)-Math.min(...xs)+1,Math.max(...ys)-Math.min(...ys)+1];}
 const pixels=d=>{const t=DT[d.type];return Object.entries(d.px).map(([k,c])=>{const [x,y]=k.split(',').map(Number);return r(t.ox+x,t.oy+y,1,1,PAL[c]);}).join('');};
 function world(it){
   const k=it?it.kind:'day';
-  let s=r(-60,-4,152,50,it?it.a:'#8fd3f7');
+  let s=r(-80,-50,192,96,it?it.a:'#8fd3f7');
   if(k==='day'){
-    s=r(-60,-4,152,16,'#4aa8ec')+r(-60,12,152,10,'#72c2f4')+r(-60,22,152,24,'#a6dcfa');
+    s=r(-80,-50,192,62,'#4aa8ec')+r(-60,12,152,10,'#72c2f4')+r(-60,22,152,24,'#a6dcfa');
     s+=r(-4,4,8,3,'#fff')+r(-2,2,4,2,'#fff')+r(30,11,9,3,'#fff')+r(32,9,4,2,'#fff')+r(31,2,5,5,'#ffe066')+r(32,3,3,3,'#fff3b0');
     [[-44,24],[-22,20],[-2,27],[24,22],[46,26],[68,21]].forEach(([x,y])=>{for(let i=0;i*2<38-y;i++)s+=r(x+8-i*2-2,y+i*2,4+i*4,2,i<2?'#eef7ff':'#6f8fb5');});
   }
@@ -315,13 +326,14 @@ function hero(look,worn){
   if(head&&!mask&&!head.d||(!head&&look.style!==3&&look.theme<2))s+=noise(11,4,10,2);
   if(head&&head.d)s+=pixels(head.d);
   if(suit)s=s.slice(0,nb)+`<g transform="translate(4,${(14-12*24/17).toFixed(2)}) scale(1,${(24/17).toFixed(3)})">${BOSS[suit.boss].body()}</g><g transform="translate(10,2)">${BOSS[suit.boss].head()}</g>`;
-  if(off)s+=r(3,17,8,10,off.b)+r(4,18,6,8,off.a)+r(5,27,4,1,off.b)+r(6,20,2,4,off.b)+r(5,21,4,2,off.b);
+  const two=hand&&hand.d&&hand.d.two;
+  if(off&&!two)s+=r(3,17,8,10,off.b)+r(4,18,6,8,off.a)+r(5,27,4,1,off.b)+r(6,20,2,4,off.b)+r(5,21,4,2,off.b);
   if(hand){const a=hand.a,b=hand.b,w='#6e4526';
     if(hand.kind==='sword'){for(let i=0;i<7;i++)s+=r(25+i*.9,19-i*1.9,2.2,2.4,i%2?a:b);s+=r(31,6,1.6,2,a)+r(23,20,6,1.8,b)+r(23,21,2,4,w);}
     if(hand.kind==='pick')s+=r(24,12,2,15,w)+r(19.5,10,11,2.5,a)+r(19.5,12.5,2,2,b)+r(28.5,12.5,2,2,b);
     if(hand.d)s+=pixels(hand.d);
     if(hand.kind==='torch')s+=r(24,16,2,10,b)+r(23,12,4,4,a)+r(24,13,2,2,'#fff3a0')+r(24,10,2,2,a);
-    s+=r(22,22,4,3,look.skin);
+    if(two)s+=r(7,22,4,3,look.skin)+r(21,22,4,3,look.skin);else s+=r(22,22,4,3,look.skin);
   }
   if(pet){const a=pet.a,b=pet.b,k=pet.kind,e=INK;
     s+='<g transform="translate(-1,0)">';
@@ -336,10 +348,16 @@ function hero(look,worn){
   return s;
 }
 const sparks=worn=>Object.values(worn).some(id=>/diamant|goud|kroon|netherite/.test(id))?[[3,9],[29,14],[6,32],[27,3],[2,21]].map(([x,y],i)=>`<g class="spark" style="animation-delay:${i*.37}s">${r(x+.6,y-.6,.8,3,'#fff')+r(x-.5,y+.5,3,.8,'#fff')}</g>`).join(''):'';
-const svg=(look,worn,vb='-6 -2 44 46')=>`<svg viewBox="${vb}" shape-rendering="crispEdges" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Jouw mannetje">${world(byId[worn.world])}<rect x="7" y="37.6" width="18" height="1.6" fill="rgba(0,0,0,.3)"/><g class="ol">${hero(look,worn)}</g>${hero(look,worn)}${sparks(worn)}</svg>`;
+function frame(worn){
+  let x0=-6,y0=-2,x1=38,y1=44;
+  Object.values(worn).forEach(id=>{const it=byId[id];if(it&&it.d){const [x,y,w,h]=bbox(it.d);x0=Math.min(x0,x-1);y0=Math.min(y0,y-1);x1=Math.max(x1,x+w+1);y1=Math.max(y1,y+h+1);}});
+  return `${x0} ${y0} ${x1-x0} ${y1-y0}`;
+}
+const svg=(look,worn,vb)=>`<svg viewBox="${vb||frame(worn)}" shape-rendering="crispEdges" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Mannetje">${world(byId[worn.world])}<rect x="7" y="37.6" width="18" height="1.6" fill="rgba(0,0,0,.3)"/><g class="ol">${hero(look,worn)}</g>${hero(look,worn)}${sparks(worn)}</svg>`;
 const thumb=it=>{
   if(it.slot==='world')return `<svg viewBox="-6 0 44 44" shape-rendering="crispEdges" aria-hidden="true">${world(it)}</svg>`;
-  const vb={head:'6 -2 20 20',chest:'6 10 20 20',top:'6 10 20 20',legs:'7 23 18 18',bottom:'7 23 18 18',boots:'9 28 14 14',hand:it.d?'18 6 16 20':'16 4 20 24',off:'1 15 12 14',pet:it.d?'25 25 14 14':'23 24 15 15',back:'6 12 20 24',suit:'2 0 28 40'}[it.slot];
+  if(it.d){const [x,y,w,h]=bbox(it.d),m=Math.max(w,h,10)+4;return `<svg viewBox="${x+w/2-m/2} ${y+h/2-m/2} ${m} ${m}" shape-rendering="crispEdges" aria-hidden="true">${hero(S.look,{[it.slot]:it.id})}</svg>`;}
+  const vb={head:'6 -2 20 20',chest:'6 10 20 20',top:'6 10 20 20',legs:'7 23 18 18',bottom:'7 23 18 18',boots:'9 28 14 14',hand:'16 4 20 24',off:'1 15 12 14',pet:'23 24 15 15',back:'6 12 20 24',suit:'2 0 28 40'}[it.slot];
   return `<svg viewBox="${vb}" shape-rendering="crispEdges" aria-hidden="true">${hero(S.look,{[it.slot]:it.id})}</svg>`;
 };
 
@@ -409,6 +427,7 @@ function drawSite(){
   x.fillStyle='#78bdf2';x.fillRect(0,0,cv.width,cv.height);
   x.fillStyle='rgba(0,0,0,.09)';for(let i=1;i<W;i++)x.fillRect(i*z,0,1,H*z);for(let j=1;j<H;j++)x.fillRect(0,j*z,W*z,1);
   Object.entries(S.build).forEach(([k,m])=>{const [a,b]=k.split(',').map(Number);x.drawImage(TILES[m],a*z,b*z,z,z);});
+  S.figs.forEach(g=>{const b=figBox(g);if(b)x.drawImage(b.f.cv,b.x*z,b.y*z,b.w*z,b.h*z);});
 }
 
 const beaten=()=>Object.keys(S.bosses).length;
@@ -428,24 +447,153 @@ const coins=()=>`<span class="coins" aria-label="${S.points} punten"><span class
 const head=(title,back='home')=>`<div class="bar"><button data-go="${back}">‹ Terug</button><h2>${title}</h2>${coins()}</div>`;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const blockArt=(m,x,y)=>`<image href="${TEX[m]}" x="${x}" y="${y}" width="4" height="4" preserveAspectRatio="none" style="image-rendering:pixelated"/>`;
+const FIG={};
+let figWho='me',figH=3;
+const myAvatar=()=>{const worn={},designs=[];Object.entries(S.worn).forEach(([slot,id])=>{const it=byId[id];if(!it)return;worn[slot]=id;if(it.d)designs.push({id,type:it.d.type,two:!!it.d.two,px:it.d.px});});
+  const L=S.look;return {v:1,name:L.name,look:{skin:L.skin,hair:L.hair,style:L.style,theme:L.theme,eyes:L.eyes,shirt:L.shirt},worn,designs};};
+/* alles wat van buiten komt wordt nagekeken voor het getekend wordt */
+function cleanDesign(d,id){
+  if(!d||!DT[d.type]||typeof d.px!=='object'||!d.px)return null;
+  const px={};Object.entries(d.px).slice(0,2400).forEach(([k,c])=>{if(/^-?\d{1,2},-?\d{1,2}$/.test(k)&&Number.isInteger(c)&&c>=0&&c<PAL.length)px[k]=c;});
+  return {id,type:d.type,two:d.two===true,px};
+}
+function cleanLook(l){
+  const f=fresh().look,L=l||{},one=(v,list,d)=>list.includes(v)?v:d;
+  return {name:String(L.name||'').slice(0,14),skin:one(L.skin,SKINS,f.skin),hair:one(L.hair,HAIRS,f.hair),eyes:one(L.eyes,EYES,f.eyes),shirt:one(L.shirt,SHIRTS,f.shirt),style:one(L.style,[0,1,2,3],0),theme:one(L.theme,[0,1,2,3],0)};
+}
+function cleanAvatar(a){
+  if(!a||typeof a!=='object')return null;
+  const look=cleanLook(a.look),designs=(Array.isArray(a.designs)?a.designs.slice(0,6):[]).map(d=>d&&typeof d.id==='string'&&/^eigen-\d{1,16}$/.test(d.id)?cleanDesign(d,d.id):null).filter(Boolean),worn={};
+  Object.entries(a.worn||{}).forEach(([slot,id])=>{const own=designs.find(d=>d.id===id);if(own){if(DT[own.type].slot===slot)worn[slot]=id;}else if(typeof id==='string'&&Object.prototype.hasOwnProperty.call(byId,id)&&byId[id].slot===slot&&!byId[id].d)worn[slot]=id;});
+  return {v:1,name:String(a.name||look.name).slice(0,14),look,worn,designs};
+}
+function friendWorn(key,av){
+  const w=Object.assign({},av.worn);
+  av.designs.forEach(d=>{const id='vr-'+key+'-'+d.id;byId[id]={id,slot:DT[d.type].slot,a:null,b:null,kind:'own',d};Object.keys(w).forEach(k=>{if(w[k]===d.id)w[k]=id;});});
+  return w;
+}
+const person=who=>who==='me'?{look:S.look,worn:S.worn,name:S.look.name||'Ik'}:S.friends[who]?{look:S.friends[who].av.look,worn:friendWorn(who,S.friends[who].av),name:S.friends[who].av.name}:null;
+function figure(who){
+  const p=person(who);if(!p)return null;
+  const art=hero(p.look,p.worn),sig=art.length+':'+art;
+  const f=FIG[who];if(f&&f.sig===sig)return f.cv?f:null;
+  const n={sig};FIG[who]=n;
+  const img=new Image();
+  img.onload=()=>{const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const x=c.getContext('2d');x.drawImage(img,0,0);
+    const d=x.getImageData(0,0,c.width,c.height).data;let x0=c.width,y0=c.height,x1=0,y1=0;
+    for(let j=0;j<c.height;j++)for(let i=0;i<c.width;i++)if(d[(j*c.width+i)*4+3]>40){x0=Math.min(x0,i);x1=Math.max(x1,i);y0=Math.min(y0,j);y1=Math.max(y1,j);}
+    if(x1<x0)return;
+    n.cv=document.createElement('canvas');n.cv.width=x1-x0+1;n.cv.height=y1-y0+1;n.cv.getContext('2d').drawImage(c,-x0,-y0);n.url=n.cv.toDataURL();
+    if(view==='build')drawSite();else if(view==='home')render();};
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-26 -20 76 70" width="304" height="280" shape-rendering="crispEdges"><style>.ol rect{fill:#10151a;stroke:#10151a;stroke-width:.9}</style><g class="ol">${art}</g>${art}</svg>`);
+  return null;
+}
+/* rechthoek van een geplaatst mannetje, in vakjes */
+function figBox(g){const f=figure(g.who);if(!f)return null;const w=g.h*f.cv.width/f.cv.height;return {f,x:g.x+.5-w/2,y:g.y+1-g.h,w,h:g.h};}
 function castle(){
-  const e=Object.entries(S.build).map(([k,m])=>[...k.split(',').map(Number),m]);
-  const xs=e.map(v=>v[0]),x0=Math.min(...xs),x1=Math.max(...xs)+1,y0=Math.min(...e.map(v=>v[1]));
-  const w=Math.max(10,x1-x0),h=Math.max(8,H-y0),left=x0-(w-(x1-x0))/2;
-  return `<svg viewBox="${left*4} ${(H-h)*4} ${w*4} ${h*4+2}" aria-label="Jouw bouwwerk">${r(left*4,(H-h)*4,w*4,h*4,'#78bdf2')+r(left*4,H*4,w*4,2,'#4caf35')+e.map(([x,y,m])=>blockArt(m,x*4,y*4)).join('')}</svg>`;
+  const e=Object.entries(S.build).map(([k,m])=>[...k.split(',').map(Number),m]),figs=S.figs.map(figBox).filter(Boolean);
+  if(!e.length&&!figs.length)return '';
+  const xs=e.map(v=>v[0]).concat(figs.map(g=>g.x)),xe=e.map(v=>v[0]+1).concat(figs.map(g=>g.x+g.w)),ys=e.map(v=>v[1]).concat(figs.map(g=>g.y));
+  const x0=Math.min(...xs),x1=Math.max(...xe),y0=Math.min(...ys),w=Math.max(10,x1-x0),h=Math.max(8,H-y0),left=x0-(w-(x1-x0))/2;
+  return `<svg viewBox="${left*4} ${(H-h)*4} ${w*4} ${h*4+2}" aria-label="Jouw bouwwerk">${r(left*4,(H-h)*4,w*4,h*4,'#78bdf2')+r(left*4,H*4,w*4,2,'#4caf35')+e.map(([x,y,m])=>blockArt(m,x*4,y*4)).join('')+figs.map(g=>`<image href="${g.f.url}" x="${g.x*4}" y="${g.y*4}" width="${g.w*4}" height="${g.h*4}" preserveAspectRatio="none" style="image-rendering:pixelated"/>`).join('')}</svg>`;
+}
+const CFG=window.TB_CONFIG||{},ONLINE=!!(CFG.apiKey&&/^https:\/\//.test(CFG.databaseURL||''));
+const nameKey=n=>String(n||'').normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,14);
+let note='',busy=false,idt={v:'',until:0},codeShown='',confirmRestore=false,restoreText='';
+async function token(){
+  if(idt.v&&Date.now()<idt.until)return idt.v;
+  const c=S.cloud,q='?key='+encodeURIComponent(CFG.apiKey);
+  if(c.rt){const res=await fetch('https://securetoken.googleapis.com/v1/token'+q,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({grant_type:'refresh_token',refresh_token:c.rt})});
+    if(!res.ok)throw new Error('aanmelden');const j=await res.json();c.rt=j.refresh_token;c.uid=j.user_id;idt={v:j.id_token,until:Date.now()+50*60000};}
+  else{const res=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp'+q,{method:'POST',headers:{'Content-Type':'application/json'},body:'{"returnSecureToken":true}'});
+    if(!res.ok)throw new Error('aanmelden');const j=await res.json();c.rt=j.refreshToken;c.uid=j.localId;idt={v:j.idToken,until:Date.now()+50*60000};}
+  save();return idt.v;
+}
+const db=async(key,opt)=>fetch(CFG.databaseURL.replace(/\/+$/,'')+'/namen/'+key+'.json?auth='+encodeURIComponent(await token()),opt);
+async function fetchAvatar(key){
+  const res=await db(key);if(!res.ok)throw new Error('lezen');const j=await res.json();if(!j)return null;
+  let av=null;try{av=cleanAvatar(JSON.parse(j.avatar));}catch(e){}
+  return {uid:j.uid,av};
+}
+function refresh(){const a=document.activeElement;if(['home','friends','settings'].includes(view)&&!(a&&/INPUT|TEXTAREA/.test(a.tagName)))render();}
+async function sync(){
+  if(!ONLINE||busy||!S.made)return;
+  busy=true;note='Bezig met syncen…';refresh();
+  try{
+    await token();
+    const key=nameKey(S.look.name);let taken=false;
+    if(key){
+      const mine=await fetchAvatar(key);
+      if(mine&&mine.uid!==S.cloud.uid)taken=true;
+      else{const res=await db(key,{method:'PUT',body:JSON.stringify({uid:S.cloud.uid,avatar:JSON.stringify(myAvatar())})});
+        if(res.status===401||res.status===403)taken=true;else if(!res.ok)throw new Error('schrijven');
+        else{if(S.cloud.key&&S.cloud.key!==key)await db(S.cloud.key,{method:'DELETE'});S.cloud.key=key;S.cloud.sent=JSON.stringify(myAvatar());}}
+    }
+    for(const k of Object.keys(S.friends)){const got=await fetchAvatar(k);if(got&&got.av)S.friends[k]={av:got.av};}
+    S.cloud.taken=taken?key:'';
+    note=!key?'Geef je mannetje eerst een naam.':taken?`De naam “${S.look.name}” is niet langer beschikbaar. Kies een andere naam bij Mijn mannetje.`:'Gesynct om '+new Date().toLocaleTimeString('nl-BE',{hour:'2-digit',minute:'2-digit'})+'.';
+    save();
+  }catch(e){note='Syncen lukte niet. Controleer de internetverbinding en probeer later opnieuw.';}
+  busy=false;refresh();
+}
+async function addFriend(name){
+  const key=nameKey(name);
+  if(!key){note='Typ eerst de naam van je vriend.';return render();}
+  if(key===nameKey(S.look.name)&&!S.cloud.taken){note='Dat ben jij zelf.';return render();}
+  note='Zoeken…';render();
+  try{const got=await fetchAvatar(key);
+    if(!got||!got.av)note=`Niemand gevonden met de naam “${String(name).slice(0,14)}”.`;
+    else if(Object.keys(S.friends).length>=20&&!S.friends[key])note='Je kan 20 vrienden toevoegen.';
+    else{S.friends[key]={av:got.av};note=got.av.name+' is toegevoegd.';save();}
+  }catch(e){note='Zoeken lukte niet. Controleer de internetverbinding.';}
+  if(view==='friends')render();
+}
+function friends(){
+  if(!ONLINE)return `${head('Vrienden')}<div class="panel"><p>Vrienden zijn nog niet ingesteld. Een ouder moet eerst de online opslag koppelen (config.js).</p></div>`;
+  return `${head('Vrienden')}<div class="panel"><p>Jouw code is je naam: <b>${esc(S.look.name||'(nog geen naam)')}</b></p><p aria-live="polite">${esc(note)}</p></div>
+  <div class="panel"><label for="fname"><h3>Vriend toevoegen</h3></label><input id="fname" type="text" maxlength="14" autocomplete="off" placeholder="Naam van je vriend"><button data-act="addfriend">Zoek en voeg toe</button></div>
+  <div class="items">${Object.keys(S.friends).map(k=>{const p=person(k);return `<div class="item">${svg(p.look,p.worn)}<span>${esc(p.name)}</span><button data-delfriend="${esc(k)}">Verwijderen</button></div>`;}).join('')||'<p class="muted">Nog geen vrienden toegevoegd.</p>'}</div>`;
+}
+const encode=()=>btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+function restore(text){
+  let d;try{d=JSON.parse(decodeURIComponent(escape(atob(text.replace(/\s/g,'')))));if(!d||!d.look||!d.set)throw 0;}catch(e){return false;}
+  const f=fresh(),num=v=>Number.isFinite(v)&&v>=0?Math.floor(v):0,list=(a,ok)=>Array.isArray(a)?a.filter(ok):[];
+  const n=Object.assign(f,{made:true,look:cleanLook(d.look),points:num(d.points),blocks:num(d.blocks),chests:num(d.chests),opened:num(d.opened),best:num(d.best),big:Math.min(2,num(d.big))});
+  n.owned=list(d.owned,i=>typeof i==='string'&&/^[a-z0-9-]{1,30}$/.test(i));
+  n.colors=list(d.colors,c=>Number.isInteger(c)&&c>=0&&c<PAL.length);
+  n.designs=list(d.designs,x=>x&&/^eigen-\d{1,16}$/.test(x.id)).map(x=>cleanDesign(x,x.id)).filter(Boolean);
+  Object.entries(d.worn||{}).forEach(([k,v])=>{if(/^[a-z]{2,6}$/.test(k)&&typeof v==='string'&&/^[a-z0-9-]{1,30}$/.test(v))n.worn[k]=v;});
+  Object.entries(d.build||{}).forEach(([k,m])=>{if(/^\d{1,2},\d{1,2}$/.test(k)&&Number.isInteger(m)&&m>=0&&m<BLOCKS.length)n.build[k]=m;});
+  Object.entries(d.bosses||{}).forEach(([k,v])=>{if(/^([1-9]|10)$/.test(k))n.bosses[k]=num(v);});
+  Object.entries(d.stats||{}).forEach(([k,v])=>{if(/^[md]:\d{1,2}:\d{1,2}$/.test(k)&&v)n.stats[k]={n:num(v.n),ok:num(v.ok),hard:num(v.hard)};});
+  Object.entries(d.days||{}).forEach(([k,v])=>{if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&v)n.days[k]={n:num(v.n),ok:num(v.ok)};});
+  Object.entries(d.friends||{}).forEach(([k,v])=>{const av=v&&cleanAvatar(v.av);if(av&&nameKey(k)===k)n.friends[k]={av};});
+  n.figs=list(d.figs,g=>g&&(g.who==='me'||Object.prototype.hasOwnProperty.call(n.friends,g.who))).map(g=>({who:g.who,x:num(g.x),y:num(g.y),h:Math.max(1,Math.min(16,num(g.h)))}));
+  n.set={mul:list(d.set.mul,t=>all.includes(t)),div:list(d.set.div,t=>all.includes(t)),len:[10,15,20].includes(d.set.len)?d.set.len:10,sound:d.set.sound!==false};
+  const c=d.cloud||{};n.cloud={rt:typeof c.rt==='string'?c.rt:'',uid:typeof c.uid==='string'?c.uid:'',key:nameKey(c.key)};
+  try{localStorage.setItem(KEY,JSON.stringify(n));}catch(e){return false;}
+  location.reload();return true;
+}
+function keeping(){
+  return `<div class="panel"><h3>Sync met vrienden</h3>${ONLINE?`<p aria-live="polite">${esc(note||'Bij het openen van de app wordt er automatisch gesynct.')}</p><button data-act="sync">Nu syncen</button>`:'<p>Nog niet ingesteld. Vul config.js in om namen te reserveren en vrienden te zien.</p>'}</div>
+  <div class="panel"><h3>Reservecode</h3><p>Bewaart alles: punten, spullen, tekeningen en kasteel. Houd de code privé.</p><button data-act="showcode">Toon de reservecode</button>
+  ${codeShown?`<textarea id="code" readonly rows="4">${codeShown}</textarea><button data-act="copycode">Kopieer</button>`:''}
+  <label for="paste"><b>Terugzetten</b></label><textarea id="paste" rows="3" placeholder="Plak hier een reservecode">${esc(restoreText)}</textarea>
+  ${confirmRestore?'<p class="bad">Dit vervangt alles op dit toestel.</p><div class="row"><button class="danger grow" data-act="restore">Ja, terugzetten</button><button class="grow" data-act="norestore">Nee</button></div>':'<button data-act="askrestore">Terugzetten</button>'}</div>`;
 }
 function home(){
   const open=ITEMS.filter(i=>i.price&&!has(i)).sort((a,b)=>a.price-b.price),nxt=open.find(i=>i.price>S.points),can=open.some(i=>i.price<=S.points);
   return `<div class="bar"><h1>Tafelblokken</h1>${coins()}</div>
   <div class="stage">${svg(S.look,S.worn)}</div>
   <h2 style="text-align:center">${esc(S.look.name||'Jouw bouwer')}</h2>
+  ${ONLINE&&S.cloud.taken&&S.cloud.taken===nameKey(S.look.name)?`<p class="panel bad">De naam “${esc(S.look.name)}” is niet langer beschikbaar. Kies een andere bij Mijn mannetje.</p>`:''}
   ${S.chests?`<button class="go gold" data-go="chest">Open schatkist (${S.chests})</button>`:''}
   <button class="go" data-go="play">Start oefenen</button>
   <div class="row"><button class="grow boss" data-go="bosses">Eindbazen ${beaten()}/10</button><button class="grow" data-go="speed">Snelheidsronde</button></div>
   <div class="row"><button class="grow" data-go="build">Bouwen (${S.blocks} blokken)</button><button class="grow ${can?'on':''}" data-go="shop">Winkel</button></div>
-  <button class="atel" data-go="atelier">Mijn atelier: zelf tekenen</button>
+  <div class="row"><button class="grow atel" data-go="atelier">Mijn atelier</button><button class="grow atel" data-go="friends">Vrienden</button></div>
   <div class="row"><button class="grow" data-go="make">Mijn mannetje</button><button class="grow" data-go="settings">Voor ouders</button></div>
-  ${Object.keys(S.build).length?`<div class="panel castle"><h3>Jouw bouwwerk</h3>${castle()}</div>`:''}
+  ${Object.keys(S.build).length||S.figs.length?`<div class="panel castle"><h3>Jouw bouwwerk</h3>${castle()}</div>`:''}
   ${nxt?`<div class="panel"><p>Nog <b>${nxt.price-S.points}</b> punten voor: <b>${nxt.name}</b></p><div class="track"><i style="width:${Math.round(S.points/nxt.price*100)}%"></i></div></div>`:''}
   ${canSave?'':'<p class="bad">Opgelet: dit toestel bewaart de voortgang niet (privévenster?).</p>'}`;
 }
@@ -531,6 +679,8 @@ function build(){
   return `${head('Bouwplaats')}<p><b id="nblok">${S.blocks}</b> blokken over. Elke juiste som geeft er 3 bij. Veeg om rond te kijken.</p>
   <div class="row"><button class="grow" data-zoom="-1" ${zi===0?'disabled':''}>🔍 − Uitzoomen</button><button class="grow" data-zoom="1" ${zi===ZOOM.length-1?'disabled':''}>🔍 + Inzoomen</button></div>
   <div class="site" id="site"><canvas id="bouw" role="img" aria-label="Bouwplaats"></canvas></div>
+  <div class="row">${['me',...Object.keys(S.friends)].map(k=>`<button class="grow ${mat===-2&&figWho===k?'on':''}" data-fig="${esc(k)}">🧍 ${esc(person(k).name)}</button>`).join('')}</div>
+  ${mat===-2?`<div class="bar panel"><button data-size="-1" aria-label="Kleiner">− Kleiner</button><b>${figH} blok${figH>1?'ken':''} hoog</b><button data-size="1" aria-label="Groter">+ Groter</button></div><p class="muted">Tik in de bouwplaats waar de voeten moeten staan. Tik op Weg en dan op het mannetje om het weg te halen.</p>`:''}
   <div class="mats">${BLOCKS.map(([n],i)=>`<button class="${mat===i?'on':''}" data-mat="${i}"><img src="${TEX[i]}" alt=""><br>${n}</button>`).join('')}<button class="${mat===-1?'on':''}" data-mat="-1"><span style="font-size:1.4rem">✕</span><br>Weg</button></div>`;
 }
 function atelier(){
@@ -539,32 +689,45 @@ function atelier(){
   <div class="items">${S.designs.map(d=>{const it=byId[d.id],on=S.worn[it.slot]===d.id;return `<div class="item">${thumb(it)}<span>${it.name}</span><button data-use="${d.id}" class="${on?'on':''}">${on?'✓ Aan':'Aandoen'}</button><button data-edit="${d.id}">Tekenen</button></div>`;}).join('')||'<p class="muted">Nog niets getekend.</p>'}</div>`;
 }
 let ED=null;
+if(S.designs.length){S.designs.forEach(d=>Object.values(d.px).forEach(c=>{if(!FREE.includes(c)&&!S.colors.includes(c))S.colors.push(c);}));save();}
+const owns=c=>FREE.includes(c)||S.colors.includes(c);
 const dressed=()=>{const w=Object.assign({},S.worn);delete w.suit;if(ED.d.type==='trui')delete w.chest;if(ED.d.type==='broek'){delete w.legs;}w[DT[ED.d.type].slot]=ED.d.id;return w;};
+const region=()=>REG[ED.d.type][ED.level];
+function fits(d,l){const [x,y,w,h]=REG[d.type][l];return Object.keys(d.px).every(k=>{const [a,b]=k.split(',').map(Number);return a>=x&&b>=y&&a<x+w&&b<y+h;});}
 function editor(){
-  const t=DT[ED.d.type];
-  return `<div class="bar"><button data-act="done">‹ Klaar</button><h2>${t.name}</h2><span></span></div>
-  <div class="board" style="max-width:min(100%,${(46*t.w/t.h).toFixed(1)}vh);aspect-ratio:${t.w}/${t.h}">
-    <svg viewBox="${t.ox} ${t.oy} ${t.w} ${t.h}" preserveAspectRatio="none" shape-rendering="crispEdges" aria-hidden="true">${hero(S.look,{})}</svg>
-    <canvas id="teken" width="${t.w*24}" height="${t.h*24}" aria-label="Tekenrooster"></canvas></div>
-  <div class="colors">${PAL.map((c,i)=>`<button class="sw ${ED.col===i?'on':''}" style="background:${c}" data-col="${i}" aria-label="kleur ${i+1}"></button>`).join('')}</div>
-  <div class="row"><button class="grow ${ED.col<0?'on':''}" data-col="-1">Gom</button><button class="grow ${ED.mirror?'on':''}" data-act="mirror">Spiegel ${ED.mirror?'aan':'uit'}</button><button class="grow" data-act="wipe">${ED.wipe?'Zeker? Tik nog eens':'Alles leeg'}</button></div>
+  const t=DT[ED.d.type],[dx,dy,w,h]=region();
+  let shop='';
+  if(ED.ask!==null){const k=ED.ask,cost=k.big?BOARD[k.big][1]:COLPRICE;
+    shop=`<div class="panel ask">${k.big?`<p>Tekenblad <b>${BOARD[k.big][0]}</b> kopen?</p>`:`<p><span class="dot" style="background:${PAL[k.col]}"></span> Deze kleur kopen?</p>`}
+    <div class="row">${S.points>=cost?`<button class="grow on" data-act="buyart">Ja, voor ${cost} punten</button>`:`<button class="grow" disabled>Nog ${cost-S.points} punten nodig</button>`}<button class="grow" data-act="noart">Nee</button></div></div>`;}
+  return `<div class="bar"><button data-act="done">‹ Klaar</button><h2>${t.name}</h2>${coins()}</div>
+  <div class="row">${BOARD.map(([n,p],l)=>`<button class="grow ${ED.level===l?'on':''}" data-level="${l}">${l>S.big?'🔒 ':''}${n}${l>S.big?` · ${p}`:''}</button>`).join('')}</div>
+  <div class="board" style="max-width:min(100%,${(52*w/h).toFixed(1)}vh);aspect-ratio:${w}/${h}">
+    <svg viewBox="${t.ox+dx} ${t.oy+dy} ${w} ${h}" preserveAspectRatio="none" shape-rendering="crispEdges" aria-hidden="true">${hero(S.look,{})}</svg>
+    <canvas id="teken" width="${w*20}" height="${h*20}" aria-label="Tekenrooster"></canvas></div>
+  ${shop}
+  <div class="colors">${PAL.map((c,i)=>`<button class="sw ${ED.col===i?'on':''} ${owns(i)?'':'lock'}" style="background:${c}" data-col="${i}" aria-label="kleur ${i+1}${owns(i)?'':', op slot'}">${owns(i)?'':'🔒'}</button>`).join('')}</div>
+  <p class="muted">Een kleur met een slotje koop je één keer voor ${COLPRICE} punten.</p>
+  <div class="row"><button class="grow ${ED.col<0?'on':''}" data-col="-1">Gom</button><button class="grow ${ED.mirror?'on':''}" data-act="mirror">Spiegel ${ED.mirror?'aan':'uit'}</button>
+  ${ED.d.type==='wapen'?`<button class="grow ${ED.d.two?'on':''}" data-act="two">${ED.d.two?'Twee handen':'Eén hand'}</button>`:''}<button class="grow" data-act="wipe">${ED.wipe?'Zeker? Tik nog eens':'Alles leeg'}</button></div>
   <div class="stage small" id="eprev">${svg(S.look,dressed())}</div>
   <div class="row"><button class="go grow" data-act="done">Klaar en aandoen</button><button data-act="trash">${ED.trash?'Zeker weggooien?':'Weggooien'}</button></div>`;
 }
 function drawBoard(){
-  const cv=document.getElementById('teken');if(!cv)return;const t=DT[ED.d.type],x=cv.getContext('2d');
+  const cv=document.getElementById('teken');if(!cv)return;const [dx,dy,w,h]=region(),x=cv.getContext('2d');
   x.clearRect(0,0,cv.width,cv.height);
-  Object.entries(ED.d.px).forEach(([k,c])=>{const [a,b]=k.split(',').map(Number);x.fillStyle=PAL[c];x.fillRect(a*24,b*24,24,24);});
-  x.fillStyle='rgba(0,0,0,.3)';for(let i=0;i<=t.w;i++)x.fillRect(i*24-1,0,2,cv.height);for(let j=0;j<=t.h;j++)x.fillRect(0,j*24-1,cv.width,2);
+  Object.entries(ED.d.px).forEach(([k,c])=>{const [a,b]=k.split(',').map(Number);x.fillStyle=PAL[c];x.fillRect((a-dx)*20,(b-dy)*20,20,20);});
+  x.fillStyle='rgba(0,0,0,.25)';for(let i=0;i<=w;i++)x.fillRect(i*20-1,0,2,cv.height);for(let j=0;j<=h;j++)x.fillRect(0,j*20-1,cv.width,2);
 }
 function paint(ev){
-  const cv=ev.target,t=DT[ED.d.type],b=cv.getBoundingClientRect();
-  const a=Math.floor((ev.clientX-b.left)/b.width*t.w),c=Math.floor((ev.clientY-b.top)/b.height*t.h);
-  if(a<0||c<0||a>=t.w||c>=t.h)return;
-  (ED.mirror?[a,t.w-1-a]:[a]).forEach(q=>{if(ED.col<0)delete ED.d.px[q+','+c];else ED.d.px[q+','+c]=ED.col;});
+  const cv=ev.target,t=DT[ED.d.type],[dx,dy,w,h]=region(),box=cv.getBoundingClientRect();
+  const i=Math.floor((ev.clientX-box.left)/box.width*w),j=Math.floor((ev.clientY-box.top)/box.height*h);
+  if(i<0||j<0||i>=w||j>=h)return;
+  const a=i+dx,c=j+dy;
+  (ED.mirror?[a,t.w-1-a]:[a]).forEach(q=>{if(q<dx||q>=dx+w)return;if(ED.col<0)delete ED.d.px[q+','+c];else ED.d.px[q+','+c]=ED.col;});
   drawBoard();
 }
-function openEditor(d){ED={d,col:6,mirror:false,down:false};register(d);show('editor');}
+function openEditor(d){register(d);let level=0;while(level<2&&!fits(d,level))level++;ED={d,col:6,mirror:false,down:false,level,ask:null};show('editor');}
 function closeEditor(){
   const d=ED.d;
   if(Object.keys(d.px).length){wear(byId[d.id]);}
@@ -585,8 +748,9 @@ function settings(){
     ${none?'<p class="bad">Kies minstens één tafel, anders kan er niet geoefend worden.</p>':''}
     <div class="panel"><h3>Sommen per ronde</h3><div class="row">${[10,15,20].map(n=>`<button class="grow ${S.set.len===n?'on':''}" data-len="${n}">${n}</button>`).join('')}</div>
     <button data-act="sound">Geluid: ${S.set.sound?'aan':'uit'}</button></div>`;
+  else if(parentTab==='keep')body=keeping();
   else body=overview();
-  return `${head('Voor ouders')}<div class="tabs"><button class="${parentTab==='tafels'?'on':''}" data-ptab="tafels">Instellingen</button><button class="${parentTab==='zicht'?'on':''}" data-ptab="zicht">Overzicht</button></div>${body}`;
+  return `${head('Voor ouders')}<div class="tabs"><button class="${parentTab==='tafels'?'on':''}" data-ptab="tafels">Instellingen</button><button class="${parentTab==='zicht'?'on':''}" data-ptab="zicht">Overzicht</button><button class="${parentTab==='keep'?'on':''}" data-ptab="keep">Bewaren</button></div>${body}`;
 }
 function overview(){
   const e=Object.entries(S.stats);
@@ -607,9 +771,10 @@ function overview(){
     <div class="panel"><h3>Opnieuw beginnen</h3><p>Wist het mannetje, de punten, de aankopen en dit overzicht.</p>
     ${confirmReset?'<div class="row"><button class="danger grow" data-act="reset">Ja, alles wissen</button><button class="grow" data-act="noreset">Nee</button></div>':'<button data-act="askreset">Alles wissen</button>'}</div>`;
 }
+function alertText(){render();const p=document.getElementById('paste');if(p){p.value='';p.placeholder='Die code klopt niet. Plak de volledige reservecode.';}restoreText='';}
 function render(){
   const old=document.getElementById('site');if(old)pos=[(old.scrollLeft+old.clientWidth/2)/old.scrollWidth,(old.scrollTop+old.clientHeight/2)/old.scrollHeight];
-  app.innerHTML=({home,make,shop,play,result,settings,bosses,chest,build,atelier,editor})[view]();
+  app.innerHTML=({home,make,shop,play,result,settings,bosses,chest,build,atelier,editor,friends})[view]();
   if(view==='build'){drawSite();const el=document.getElementById('site'),p=pos||[.5,1];el.scrollLeft=p[0]*el.scrollWidth-el.clientWidth/2;el.scrollTop=p[1]*el.scrollHeight-el.clientHeight/2;}
   if(view==='editor')drawBoard();
   if(G){G.hop=false;G.hurt=false;}
@@ -628,7 +793,9 @@ function go(v){
     return show('play');
   }
   if(v==='chest')loot=null;
+  if(v==='settings'){codeShown='';confirmRestore=false;restoreText='';}
   show(v);
+  if(v==='home'&&ONLINE&&JSON.stringify(myAvatar())!==S.cloud.sent)sync();
 }
 function fight(t){
   stop();const p=pool(t);if(!p.length)return toParents();
@@ -683,7 +850,9 @@ function del(){if(!G.lock){G.input=G.input.slice(0,-1);render();}}
 
 app.addEventListener('click',ev=>{
   if(ev.target.id==='bouw'){
-    const box=ev.target.getBoundingClientRect(),k=Math.floor((ev.clientX-box.left)/box.width*W)+','+Math.floor((ev.clientY-box.top)/box.height*H),had=S.build[k]!==undefined;
+    const box=ev.target.getBoundingClientRect(),cx=(ev.clientX-box.left)/box.width*W,cy=(ev.clientY-box.top)/box.height*H,k=Math.floor(cx)+','+Math.floor(cy),had=S.build[k]!==undefined;
+    if(mat===-2){S.figs=S.figs.filter(g=>g.who!==figWho);S.figs.push({who:figWho,x:Math.floor(cx),y:Math.floor(cy),h:figH});save();drawSite();return;}
+    if(mat===-1){const i=S.figs.findIndex(g=>{const b=figBox(g);return b&&cx>=b.x&&cx<=b.x+b.w&&cy>=b.y&&cy<=b.y+b.h;});if(i>=0){S.figs.splice(i,1);save();drawSite();return;}}
     if(mat<0){if(had){delete S.build[k];S.blocks++;}}
     else if(had)S.build[k]=mat;
     else if(S.blocks>0){S.build[k]=mat;S.blocks--;beep([330]);}
@@ -694,7 +863,11 @@ app.addEventListener('click',ev=>{
   if(d.new){const n={id:'eigen-'+Date.now(),type:d.new,px:{}};S.designs.push(n);return openEditor(n);}
   if(d.edit)return openEditor(S.designs.find(x=>x.id===d.edit));
   if(d.use){const it=byId[d.use];if(S.worn[it.slot]===it.id)delete S.worn[it.slot];else wear(it);save();return render();}
-  if(d.col!==undefined){ED.col=Number(d.col);return render();}
+  if(d.col!==undefined){const c=Number(d.col);if(c>=0&&!owns(c)){ED.ask={col:c};}else{ED.col=c;ED.ask=null;}return render();}
+  if(d.level!==undefined){const l=Number(d.level);if(l>S.big){ED.ask={big:l};}else if(fits(ED.d,l)){ED.level=l;ED.ask=null;}return render();}
+  if(d.fig!==undefined){mat=-2;figWho=d.fig;const g=S.figs.find(g=>g.who===figWho);if(g)figH=g.h;return render();}
+  if(d.size){figH=Math.max(1,Math.min(16,figH+Number(d.size)));const g=S.figs.find(g=>g.who===figWho);if(g){g.h=figH;save();}return render();}
+  if(d.delfriend!==undefined){delete S.friends[d.delfriend];S.figs=S.figs.filter(g=>g.who!==d.delfriend);if(figWho===d.delfriend){figWho='me';mat=0;}note='';save();return render();}
   if(d.go)return go(d.go);
   if(d.boss)return fight(Number(d.boss));
   if(d.d!==undefined)return type(d.d);
@@ -708,6 +881,16 @@ app.addEventListener('click',ev=>{
   if(d.len)S.set.len=Number(d.len);
   switch(d.act){
     case 'ok':return answer();
+    case 'buyart':{const k=ED.ask;if(!k)return;const cost=k.big?BOARD[k.big][1]:COLPRICE;if(S.points>=cost){S.points-=cost;if(k.big){S.big=k.big;ED.level=k.big;}else{S.colors.push(k.col);ED.col=k.col;}ED.ask=null;beep([523,784,1046]);}break;}
+    case 'noart':ED.ask=null;return render();
+    case 'two':ED.d.two=!ED.d.two;break;
+    case 'sync':sync();return;
+    case 'addfriend':return void addFriend(document.getElementById('fname').value);
+    case 'showcode':codeShown=encode();return render();
+    case 'copycode':{const t=document.getElementById('code');const sel=()=>{t.focus();t.select();b.textContent='Geselecteerd, kopieer met de hand';};try{navigator.clipboard.writeText(codeShown).then(()=>{b.textContent='Gekopieerd';},sel);}catch(e){sel();}return;}
+    case 'askrestore':restoreText=document.getElementById('paste').value;confirmRestore=true;return render();
+    case 'norestore':confirmRestore=false;return render();
+    case 'restore':if(!restore(restoreText)){confirmRestore=false;note='Die reservecode klopt niet.';alertText();}return;
     case 'mirror':ED.mirror=!ED.mirror;return render();
     case 'wipe':if(ED.wipe){ED.d.px={};ED.wipe=false;save();}else ED.wipe=true;return render();
     case 'trash':if(ED.trash){removeDesign(ED.d.id);save();return show('atelier');}ED.trash=true;return render();
@@ -723,7 +906,7 @@ app.addEventListener('click',ev=>{
     case 'sound':S.set.sound=!S.set.sound;break;
     case 'askreset':confirmReset=true;return render();
     case 'noreset':confirmReset=false;return render();
-    case 'reset':(S.designs||[]).slice().forEach(d=>removeDesign(d.id));S=fresh();S.designs=[];save();return go('make');
+    case 'reset':{(S.designs||[]).slice().forEach(d=>removeDesign(d.id));const c=S.cloud;if(ONLINE&&c.key)db(c.key,{method:'DELETE'}).catch(()=>{});S=fresh();S.cloud={rt:c.rt,uid:c.uid};note='';save();return go('make');}
   }
   save();render();
 });
@@ -740,6 +923,7 @@ document.addEventListener('keydown',ev=>{
 });
 view=S.made?'home':'make';
 render();
+sync();
 })();
 </script>
 </body>
