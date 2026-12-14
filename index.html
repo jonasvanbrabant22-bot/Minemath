@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Tafelblokken">
+<meta name="apple-mobile-web-app-title" content="Minemath">
 <style>:root{padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);background:#171b22}body{margin:0}</style>
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" type="image/png" href="apple-touch-icon.png">
-<title>Tafelblokken</title>
-<meta name="claude:search" content="Tafelblokken is een Nederlandstalig rekenspel voor maal- en deeltafels tot 10. Een kind maakt een blokkenmannetje, verdient punten met oefeningen en koopt kleren, harnas en huisdieren. Ouders kiezen de tafels en zien welke sommen moeilijk gaan.">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+<link rel="icon" type="image/png" href="apple-touch-icon.png?v=2">
+<title>Minemath</title>
+<meta name="claude:search" content="Minemath is een Nederlandstalig rekenspel voor maal- en deeltafels tot 10. Een kind maakt een blokkenmannetje, verdient punten met oefeningen en koopt kleren, harnas en huisdieren. Ouders kiezen de tafels en zien welke sommen moeilijk gaan.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600;700&family=Nunito:wght@600;800;900&display=swap">
 <style>
@@ -585,7 +585,7 @@ function keeping(){
 }
 function home(){
   const open=ITEMS.filter(i=>i.price&&!has(i)).sort((a,b)=>a.price-b.price),nxt=open.find(i=>i.price>S.points),can=open.some(i=>i.price<=S.points);
-  return `<div class="bar"><h1>Tafelblokken</h1>${coins()}</div>
+  return `<div class="bar"><h1>Minemath</h1>${coins()}</div>
   <div class="stage">${svg(S.look,S.worn)}</div>
   <h2 style="text-align:center">${esc(S.look.name||'Jouw bouwer')}</h2>
   ${ONLINE&&S.cloud.taken&&S.cloud.taken===nameKey(S.look.name)?`<p class="panel bad">De naam “${esc(S.look.name)}” is niet langer beschikbaar. Kies een andere bij Mijn mannetje.</p>`:''}
